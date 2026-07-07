@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년 등록금 공시조사 · 입력 체크리스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#0284c7; --navy:#123a5c; --gray:#8a8894;
+  --green:#2e9e6b; --green-bg:#e6f5ee;
+  --red:#c23153; --red-bg:#fdeef0;
+  --text:#28303a; --sub:#657286;
+}
+*{box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--text);margin:0;background:#f0f5f9;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:920px;margin:0 auto;padding:26px 20px 60px 20px;}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 18px rgba(20,50,80,0.07);padding:24px 26px;margin-bottom:18px;}
+
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.head h1{font-size:20px;font-weight:800;color:var(--navy);margin:0;}
+.head h1 span{color:var(--sky);}
+.head .sub{font-size:11.5px;color:var(--sub);margin-top:4px;}
+.deadline{display:inline-block;margin-top:8px;background:#e6f4fd;color:var(--sky);border:1px solid #b9dff2;border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:600;}
+.deadline b{font-weight:800;}
+button.reset{background:#fff;border:1.4px solid #d6e4ee;color:var(--sub);font-size:11px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;}
+button.reset:hover{background:#f2f8fc;}
+
+.progress-wrap{display:flex;align-items:center;gap:14px;margin:16px 0 4px 0;}
+.bar{flex:1;height:14px;background:#e4edf3;border-radius:8px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--sky),#38bdf8);width:0%;transition:width .25s ease;border-radius:8px;}
+.pct{font-size:20px;font-weight:800;color:var(--navy);min-width:56px;text-align:right;}
+.done-banner{display:none;margin-top:12px;background:var(--green-bg);color:var(--green);border:1px solid #b9e3cd;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;text-align:center;}
+.done-banner.show{display:block;}
+
+h2.sec{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 6px 0;}
+.sec-note{font-size:11.5px;color:var(--sub);margin-bottom:14px;line-height:1.6;}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+th{background:var(--navy);color:#fff;text-align:center;padding:9px 6px;font-weight:700;font-size:11.5px;}
+th:first-child{text-align:left;border-radius:8px 0 0 0;}
+th:last-child{border-radius:0 8px 0 0;}
+td{padding:7px 6px;border-bottom:1px solid #edf1f5;text-align:center;vertical-align:middle;}
+td.name{text-align:left;font-weight:700;color:var(--navy);}
+td.name[contenteditable="true"]{cursor:text;border-radius:5px;}
+td.name[contenteditable="true"]:hover{background:#f2f8fc;}
+td.name[contenteditable="true"]:focus{background:#e6f4fd;outline:none;}
+td.item{text-align:left;font-weight:700;color:var(--navy);}
+td.item small{display:block;font-weight:400;color:var(--gray);font-size:10.5px;margin-top:2px;}
+td.manager{color:var(--text);font-weight:700;cursor:text;border-radius:5px;}
+td.manager:hover{background:#f2f8fc;}
+td.manager:focus{background:#e6f4fd;outline:none;}
+tr[data-aggregate="true"] td{background:#f6fafc;}
+tr:last-child td{border-bottom:none;}
+
+.toggle{display:inline-block;min-width:56px;font-size:11.5px;font-weight:700;padding:5px 0;border-radius:8px;cursor:pointer;user-select:none;border:1.4px solid transparent;}
+.toggle.no{background:var(--red-bg);color:var(--red);border-color:#f2b9c4;}
+.toggle.ok{background:var(--green-bg);color:var(--green);border-color:#b9e3cd;}
+
+.note{background:#f4f8fb;border-radius:10px;padding:14px 16px;font-size:12px;color:var(--sub);line-height:1.7;margin-top:14px;}
+.note b{color:var(--text);}
+.hint{font-size:10.5px;color:var(--gray);margin-top:10px;}
+footer{text-align:center;font-size:10px;color:#a6a6ab;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div>
+        <h1>2026년 등록금 공시조사 <span>입력 체크리스트</span></h1>
+        <div class="deadline">8월 공시 대상: <b>계절학기수업료 · 등록금납부제도(이용현황) · 등록금산정근거(결산반영)</b></div>
+      </div>
+      <button class="reset" onclick="if(confirm('모든 체크를 초기화할까요?')){localStorage.clear();location.reload();}">전체 초기화</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="pct" id="pctLabel">0%</div>
+    </div>
+    <div class="done-banner" id="doneBanner">🎉 전체 완료! 이제 오류체크 후 최종 제출하세요.</div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">등록금 공시조사 현황판</h2>
+    <div class="sec-note">회계팀이 시스템에 최종 입력하지만, 아래 3개 항목은 과정별 데이터가 필요해 각 담당자의 확인·제출이 선행되어야 합니다.</div>
+    <table>
+      <tr>
+        <th style="width:19%;">과정</th>
+        <th style="width:12%;">담당자</th>
+        <th>계절학기수업료</th>
+        <th>납부제도 이용현황</th>
+        <th>등록금 산정근거</th>
+      </tr>
+      <tbody id="roster"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">최종 입력 체크리스트</h2>
+    <table>
+      <tr>
+        <th style="width:46%;">입력 항목</th>
+        <th style="width:16%;">담당자</th>
+        <th style="width:16%;">상태</th>
+      </tr>
+      <tbody id="checklist"></tbody>
+    </table>
+    <div class="note">
+      <b>주의</b>: 예산내역 등 4월 조사 항목은 8월에는 작성 불가하며, 정정이 필요한 경우 9월 이후 정정처리 절차(매뉴얼 p.63~64)에 따라 진행해야 합니다. (사립)수지분석결과·수입세부내역·지출세부내역_자동 3종은 값을 직접 입력하지 않고 &quot;자료생성&quot; 버튼을 눌러 생성 후 저장하면 됩니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">참고: 장학금 공시조사 병행 안내</h2>
+    <div class="sec-note">8월에는 등록금 공시조사와 함께 장학금 공시조사(대학원 직접 입력)도 진행됩니다. 아래 항목은 「2026년 장학금 공시조사 · 입력 현황판」에서 별도로 관리합니다.</div>
+    <div class="note">
+      <b>장학금 수혜 현황</b>: 2025학년도 대학원 학과별·학기별·장학금 종류별 지급 실적 직접 입력<br>
+      <b>학비감면 준수 여부</b>: 대학원 등록금 수입 총액 대비 10% 이상 장학금 지급 여부(학부·대학원 별도 산출) 확인<br>
+      <b>학자금대출 현황</b>: 대학원생 학기별 학자금대출 내역 학교별 확인
+    </div>
+  </div>
+
+  <footer>2026년 등록금 공시조사 · tuition-fees.kosaf.go.kr</footer>
+</div>
+
+<script>
+const ROSTER = [
+  {id:"ugrad", name:"학부", editable:false, manager:"박승련"},
+  {id:"grad1", name:"일반대학원", editable:true, manager:"진수연"},
+  {id:"grad2", name:"정책대학원", editable:true, manager:"이하늘"},
+  {id:"grad3", name:"경영대학원", editable:true, manager:"이시현"},
+  {id:"grad4", name:"산업대학원", editable:true, manager:"이은지"},
+  {id:"grad5", name:"교육대학원", editable:true, manager:"조예지"},
+  {id:"grad6", name:"차세대이차전지융합대학원", editable:true, manager:"윤도균"},
+  {id:"grad7", name:"탄소중립기술융합대학원", editable:true, manager:"안보미"},
+  {id:"grad8", name:"Industrial AX대학원", editable:true, manager:"강민주"},
+  {id:"grad9", name:"의과학대학원", editable:true, manager:"박효민"},
+];
+const ROSTER_COLS = ["season","payment_check","basis_check"];
+
+const CHECKLIST = [
+  {id:"payment_final", name:"등록금 납부제도 이용현황 최종 입력", detail:"2026년 1학기 이용 학생 수·금액 합산 (기준일 2026.6.30, 각 과정 확인 완료 후 취합)"},
+  {id:"basis_income", name:"(공통) 수입세부내역 [결산내역]", detail:"원 단위 입력"},
+  {id:"basis_expense", name:"(공통) 지출세부내역 [결산내역]", detail:"원 단위 입력"},
+  {id:"basis_private_balance", name:"(사립) 수지분석결과_자동", detail:"입력 없이 '자료생성' 버튼 클릭 후 저장"},
+  {id:"basis_private_income", name:"(사립) 수입세부내역_자동", detail:"입력 없이 '자료생성' 버튼 클릭 후 저장"},
+  {id:"basis_private_expense", name:"(사립) 지출세부내역_자동", detail:"입력 없이 '자료생성' 버튼 클릭 후 저장"},
+  {id:"basis_season_final", name:"(공통) 계절학기 수업료 현황 최종 입력", detail:"각 대학원 제출 학점·수강료 합산, 전년도 결산 기준"},
+  {id:"final_check", name:"오류체크 및 최종 제출", detail:"산정근거 PDF 생성 전 대학원 계열별 등록금 변화 내역 재확인 → 제출 완료 처리", manager:"손민지"},
+];
+
+function makeToggle(key){
+  const el = document.createElement("div");
+  const isOk = localStorage.getItem(key)==="1";
+  el.className = "toggle " + (isOk?"ok":"no");
+  el.textContent = isOk?"완료":"미완료";
+  el.dataset.key = key;
+  el.addEventListener("click", ()=>{
+    const nowOk = el.classList.contains("ok");
+    el.classList.toggle("ok", !nowOk);
+    el.classList.toggle("no", nowOk);
+    el.textContent = !nowOk ? "완료" : "미완료";
+    localStorage.setItem(key, !nowOk ? "1":"0");
+    updateProgress();
+  });
+  return el;
+}
+
+function buildRoster(){
+  const tb = document.getElementById("roster");
+  ROSTER.forEach(row=>{
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td"); tdName.className="name";
+    tdName.textContent = localStorage.getItem("label_"+row.id) || row.name;
+    if(row.editable){
+      tdName.contentEditable = "true";
+      tdName.title = "클릭해서 실제 대학원명으로 수정하세요";
+      tdName.addEventListener("input", ()=>{ localStorage.setItem("label_"+row.id, tdName.textContent.trim()); });
+    }
+    tr.appendChild(tdName);
+
+    const tdManager = document.createElement("td"); tdManager.className="manager";
+    tdManager.contentEditable = "true";
+    tdManager.textContent = localStorage.getItem("rostermgr_"+row.id) ?? row.manager;
+    tdManager.addEventListener("input", ()=>{ localStorage.setItem("rostermgr_"+row.id, tdManager.textContent.trim()); });
+    tr.appendChild(tdManager);
+
+    ROSTER_COLS.forEach(c=>{
+      const td=document.createElement("td");
+      td.appendChild(makeToggle(row.id+"_"+c));
+      tr.appendChild(td);
+    });
+
+    tb.appendChild(tr);
+  });
+}
+
+function buildChecklist(){
+  const tb = document.getElementById("checklist");
+  CHECKLIST.forEach(row=>{
+    const tr = document.createElement("tr");
+
+    const tdItem = document.createElement("td"); tdItem.className="item";
+    tdItem.innerHTML = row.name + "<small>" + row.detail + "</small>";
+    tr.appendChild(tdItem);
+
+    const tdManager = document.createElement("td"); tdManager.className="manager";
+    tdManager.contentEditable = "true";
+    tdManager.textContent = localStorage.getItem("manager_"+row.id) ?? (row.manager || "박승련");
+    tdManager.addEventListener("input", ()=>{ localStorage.setItem("manager_"+row.id, tdManager.textContent.trim()); });
+    tr.appendChild(tdManager);
+
+    const tdStatus = document.createElement("td");
+    tdStatus.appendChild(makeToggle(row.id+"_done"));
+    tr.appendChild(tdStatus);
+
+    tb.appendChild(tr);
+  });
+}
+
+function updateProgress(){
+  const all = document.querySelectorAll(".toggle");
+  const okCount = document.querySelectorAll(".toggle.ok").length;
+  const pct = all.length===0?0:Math.round((okCount/all.length)*100);
+  document.getElementById("barFill").style.width = pct+"%";
+  document.getElementById("pctLabel").textContent = pct+"%";
+  document.getElementById("doneBanner").classList.toggle("show", pct===100);
+}
+
+buildRoster(); buildChecklist(); updateProgress();
+</script>
+</body>
+</html>
